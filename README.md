@@ -1,7 +1,7 @@
-# FastAPI Modular Monolith Todo & Analytics App
-## Production GitOps & Kubernetes Deployment Guide
+# Focus & Task Workspace (FastAPI + Browser-Local IndexedDB)
+## Architecture & Kubernetes Deployment Guide
 
-This repository contains a modular FastAPI application containerized with Docker, deployed onto Kubernetes (Minikube, k3s, or AWS EKS) via **Argo CD (GitOps)**, with zero-leak secret management powered by **Infisical**, and automated CI/CD driven by **Jenkins**.
+This repository contains a zero-auth, database-free **Workspace** application: FastAPI serves the web shell, static assets, and `/health` probe, while all **Tasks**, checklist sub-items, and **Focus Sessions** live locally inside the user's browser (`IndexedDB` + `localStorage`) with JSON **Workspace Snapshot** export/import. Containerized with Docker, deployed onto Kubernetes via **Argo CD (GitOps)**, with Docker registry secret management via **Infisical** and CI/CD via **Jenkins**.
 
 ---
 
@@ -33,8 +33,8 @@ This repository contains a modular FastAPI application containerized with Docker
              v                                     v
 +------------------------+             +------------------------+
 |   Infisical Cloud EU   |             |   Argo CD Controller   |
-| (Database, Supabase &  |             | (Watches focusApp/k8s) |
-|  Docker Hub Secrets)   |             +-----------+------------+
+| (Docker Hub Registry   |             | (Watches focusApp/k8s) |
+|  Secret)               |             +-----------+------------+
 +-----------+------------+                         | Auto-syncs manifests
             | Syncs via Universal Auth             |
             v                                      v
@@ -42,12 +42,11 @@ This repository contains a modular FastAPI application containerized with Docker
 |                     Kubernetes Cluster                        |
 |                                                               |
 |  [Infisical Operator]                                         |
-|    ├──> Creates: todoapp-secret (App Env: DATABASE_URL, etc.) |
 |    └──> Creates: dockerhub-registry-secret (ImagePullSecrets) |
 |                                                               |
 |  [Deployment: todoapp-deployment]                             |
 |    ├──> Pulls private image from Docker Hub                   |
-|    └──> Injects environment variables from todoapp-secret     |
+|    └──> Liveness/Readiness probes -> GET /health              |
 |                                                               |
 |  [Service: todoapp-service] (LoadBalancer / NodePort 30080)   |
 +---------------------------------------------------------------+
@@ -55,10 +54,25 @@ This repository contains a modular FastAPI application containerized with Docker
 
 ---
 
-## 📋 Prerequisites
+## 💻 Local Development & Tests
 
-Before starting, ensure you have the following installed and configured:
-1. **Kubernetes Cluster**: Running local cluster ([Minikube](https://minikube.sigs.k8s.io/) / [k3s](https://k3s.io/)) or [AWS EKS](https://aws.amazon.com/eks/).
+```bash
+uv sync
+uv run uvicorn app.main:app --reload
+```
+
+Run the HTTP smoke and Playwright browser E2E test suite:
+
+```bash
+uv run pytest
+```
+
+---
+
+## 📋 Prerequisites (Kubernetes Deployment)
+
+Before deploying to Kubernetes, ensure you have the following installed and configured:
+1. **Kubernetes Cluster**: Running local cluster ([Minikube](https://minikube.sigs.k8s.io/) / [k3s](https://k8s.io/)) or [AWS EKS](https://aws.amazon.com/eks/).
 2. **CLI Tools**:
    * `kubectl` (Configured to access your cluster)
    * `helm` (v3+)
@@ -67,7 +81,6 @@ Before starting, ensure you have the following installed and configured:
 3. **Accounts**:
    * [Docker Hub](https://hub.docker.com/) account (e.g., `inilesh`)
    * [Infisical Cloud (EU Region)](https://eu.infisical.com) account
-   * [Supabase](https://supabase.com/) account for PostgreSQL database
 
 ---
 
@@ -77,19 +90,16 @@ Before starting, ensure you have the following installed and configured:
 
 ### Step 1: Infisical Setup (Secret Management)
 
-Infisical ensures that **no passwords, database URLs, or Docker tokens are ever committed to Git**.
+Infisical ensures that **no Docker registry tokens are ever committed to Git**. No database or authentication credentials are needed by the application.
 
 #### 1.1 Add Secrets in Infisical Dashboard
 1. Log in to **[eu.infisical.com](https://eu.infisical.com)**.
 2. Open your project (e.g. `collage-project`).
 3. Select your environment tab (**`dev`** or **`prod`**).
-4. Add the following **6 secrets**:
+4. Add the following **3 secrets**:
 
 | Key | Value / Format | Note |
 | :--- | :--- | :--- |
-| `DATABASE_URL` | `postgresql://postgres.xpkdgysrehvjjktfbxzj:<PASSWORD>@aws-0-<REGION>.pooler.supabase.com:5432/postgres?sslmode=require` | **Must use IPv4 Session Pooler host!** Direct connection is IPv6-only. |
-| `SUPABASE_URL` | `https://xpkdgysrehvjjktfbxzj.supabase.co` | Project API URL |
-| `SUPABASE_KEY` | `<your-anon-or-service-role-key>` | Supabase API key |
 | `DOCKER_USERNAME`| `inilesh` | Your Docker Hub username |
 | `DOCKER_PASSWORD`| `dckr_pat_...` | Docker Hub Personal Access Token |
 | `DOCKER_EMAIL`   | `your-email@example.com` | Docker Hub account email |
@@ -134,12 +144,11 @@ Ensure [`k8s/infisical-secret.yaml`](file:///home/nilesh/work/code_side/AI_proje
 kubectl apply -f k8s/infisical-secret.yaml
 ```
 
-Verify that Infisical automatically created both Kubernetes secrets:
+Verify that Infisical automatically created the registry secret:
 ```bash
 kubectl get secrets
 ```
 You should see:
-* `todoapp-secret` (Contains `DATABASE_URL` and `SUPABASE_*` keys)
 * `dockerhub-registry-secret` (Type `kubernetes.io/dockerconfigjson` for pulling private images)
 
 ---
@@ -212,17 +221,7 @@ kubectl apply -f k8s/service.yaml
 
 ---
 
-### Step 4: Run Database Migrations
-
-If deploying against a fresh Supabase database, run the Alembic migrations inside the running pod to create tables (`todos`, `checklist_items`, etc.):
-
-```bash
-kubectl exec -it deployment/todoapp-deployment -- alembic upgrade head
-```
-
----
-
-### Step 5: Access the Application
+### Step 4: Access the Application
 
 * **Minikube**:
   ```bash
@@ -266,12 +265,7 @@ Ensure these two credentials exist in **Manage Jenkins** $\rightarrow$ **Credent
 
 ## 🛠️ Common Pitfalls & Troubleshooting
 
-### 1. `OperationalError: Network is unreachable`
-* **Cause**: `DATABASE_URL` in Infisical uses direct connection (`db.<ref>.supabase.co`), which is IPv6-only. Minikube and standard Kubernetes networks do not route IPv6.
-* **Fix**: Change `DATABASE_URL` in Infisical to use the **Session Pooler** domain:
-  `aws-0-<region>.pooler.supabase.com:5432` with username `postgres.<project-ref>`.
-
-### 2. `ImagePullBackOff: malformed HTTP Authorization header`
+### 1. `ImagePullBackOff: malformed HTTP Authorization header`
 * **Cause**: Missing `"auth"` field in `.dockerconfigjson`, or secret values had double quotes.
 * **Fix**: Ensure [`k8s/infisical-secret.yaml`](file:///home/nilesh/work/code_side/AI_project_1/k8s/infisical-secret.yaml) contains:
   ```yaml
@@ -298,19 +292,15 @@ Ensure these two credentials exist in **Manage Jenkins** $\rightarrow$ **Credent
 
 ```
 .
-├── app/                      # FastAPI Modular Monolith application source code
-│   ├── analytics/            # Analytics domain router, models, service
-│   ├── core/                 # Config, Database engine, Auth dependencies
-│   ├── pomodoro/             # Pomodoro timer domain
-│   ├── todos/                # Todo management domain & repositories
-│   └── users/                # User auth domain (Supabase integration)
-├── templates/                # Jinja2 / HTMX frontend templates
-├── static/                   # CSS, JavaScript, and assets
-├── alembic/                  # Database migration scripts
+├── app/                      # Thin FastAPI server (/, /performance, /health, static mount)
+├── static/                   # Browser IndexedDB storage, Workspace/Timer/Analytics/Snapshot JS, CSS
+├── templates/                # Jinja2 HTML shells (index.html, performance.html)
+├── tests/                    # HTTP smoke and Playwright browser E2E test suite
+├── docs/adr/                 # Architecture Decision Records
 ├── k8s/                      # Kubernetes Manifests
-│   ├── deployment.yaml       # FastAPI pod deployment (reads Infisical secrets)
+│   ├── deployment.yaml       # FastAPI pod deployment (/health probes, imagePullSecrets)
 │   ├── service.yaml          # Service definition (LoadBalancer & NodePort)
-│   └── infisical-secret.yaml # InfisicalSecret CR (syncs DB & Docker credentials)
+│   └── infisical-secret.yaml # InfisicalSecret CR (syncs Docker registry credentials)
 ├── Dockerfile                # Multi-stage optimized Docker build using Astral uv
 ├── Jenkinsfile               # Declarative CI/CD pipeline script
 └── README.md                 # Project & Deployment documentation

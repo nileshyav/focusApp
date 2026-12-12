@@ -1,19 +1,37 @@
 """
-FastAPI Main Application Module.
-Assembles feature routers in a Domain-Driven Modular Monolith architecture.
+FastAPI Application Module.
+Serves the browser-local Workspace shell, Performance Report page, static assets,
+and Kubernetes health probe without server-side authentication or database storage.
 """
 
-from fastapi import FastAPI
-from app.core.database import engine, Base
-from app.todos.router import router as todos_router
-from app.pomodoro.router import router as pomodoro_router
-from app.analytics.router import router as analytics_router
-from app.users.router import router as users_router
+import os
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
 
-app = FastAPI(title="FastAPI Modular Monolith Todo & Analytics App")
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STATIC_DIR = os.path.join(BASE_DIR, "static")
+TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
 
-# Register domain feature routers
-app.include_router(users_router)
-app.include_router(todos_router)
-app.include_router(pomodoro_router)
-app.include_router(analytics_router)
+app = FastAPI(title="Focus & Task Workspace")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+templates = Jinja2Templates(directory=TEMPLATES_DIR)
+
+
+@app.get("/health", tags=["Health"])
+def health_check() -> dict[str, str]:
+    """Database-free liveness and readiness probe endpoint."""
+    return {"status": "ok"}
+
+
+@app.get("/", response_class=HTMLResponse, tags=["Workspace"])
+def workspace_page(request: Request) -> HTMLResponse:
+    """Serves the main Workspace shell; Tasks and Focus Sessions live in browser IndexedDB."""
+    return templates.TemplateResponse(request=request, name="index.html", context={})
+
+
+@app.get("/performance", response_class=HTMLResponse, tags=["Analytics"])
+def performance_report_page(request: Request) -> HTMLResponse:
+    """Serves the Performance Report shell; analytics compute client-side from IndexedDB."""
+    return templates.TemplateResponse(request=request, name="performance.html", context={})

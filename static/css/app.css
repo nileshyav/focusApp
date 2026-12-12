@@ -1,0 +1,11 @@
+/* Shared styles for Workspace and Performance Report */
+
+/* Prevent underlying page scroll chaining while a modal dialog is open */
+dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+}

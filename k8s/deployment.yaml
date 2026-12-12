@@ -23,10 +23,6 @@ spec:
           ports:
             - name: http
               containerPort: 8000
-          envFrom:
-            - secretRef:
-                name: todoapp-secret
-                optional: true
           resources:
             requests:
               cpu: 100m
@@ -36,7 +32,7 @@ spec:
               memory: 512Mi
           livenessProbe:
             httpGet:
-              path: /login
+              path: /health
               port: 8000
             initialDelaySeconds: 15
             periodSeconds: 15
@@ -44,7 +40,7 @@ spec:
             failureThreshold: 3
           readinessProbe:
             httpGet:
-              path: /login
+              path: /health
               port: 8000
             initialDelaySeconds: 5
             periodSeconds: 10
