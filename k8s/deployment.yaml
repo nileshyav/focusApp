@@ -18,7 +18,7 @@ spec:
         - name: dockerhub-registry-secret
       containers:
         - name: todoapp
-          image: inilesh/todoapp:2e2ac99
+          image: inilesh/todoapp:6611410
           imagePullPolicy: Always
           ports:
             - name: http
