@@ -9,17 +9,30 @@ pipeline {
     stages {
         stage('Prepare') {
             steps {
+                scmSkip(deleteBuild: true, skipPattern: '(?s).*\\[(ci skip|skip ci)\\].*')
+
                 script {
-                    // Extract short Git commit hash from the repository checked out by Jenkins
-                    env.GIT_COMMIT_SHORT = sh(
-                        script: 'git rev-parse --short HEAD',
+                    def commitMsg = sh(
+                        script: 'git log -1 --pretty=%B',
                         returnStdout: true
                     ).trim()
+                    env.SKIP_CI = (commitMsg.contains('[ci skip]') || commitMsg.contains('[skip ci]')).toString()
+
+                    if (env.SKIP_CI != 'true') {
+                        // Extract short Git commit hash from the repository checked out by Jenkins
+                        env.GIT_COMMIT_SHORT = sh(
+                            script: 'git rev-parse --short HEAD',
+                            returnStdout: true
+                        ).trim()
+                    }
                 }
             }
         }
 
         stage('Build Image') {
+            when {
+                expression { env.SKIP_CI != 'true' }
+            }
             steps {
                 // Stage 2: Directly build and tag the Docker Hub repository image
                 sh """
@@ -32,6 +45,9 @@ pipeline {
         }
 
         stage('Push to DockerHub') {
+            when {
+                expression { env.SKIP_CI != 'true' }
+            }
             steps {
                 // Stage 3: Authenticate and push to Docker Hub repository
                 withCredentials([usernamePassword(
@@ -50,6 +66,9 @@ pipeline {
         }
 
         stage('Update Manifest in Git') {
+            when {
+                expression { env.SKIP_CI != 'true' }
+            }
             environment {
                 GIT_REPO_NAME = 'focusApp'
                 GIT_USER_NAME = 'nileshyav'
@@ -66,7 +85,7 @@ pipeline {
                             sed -i "s|image: ${DOCKER_IMAGE}:.*|image: ${DOCKER_IMAGE}:${GIT_COMMIT_SHORT}|" k8s/deployment.yaml
 
                             git add k8s/deployment.yaml
-                            git commit -m "ci: update deployment image tag to ${GIT_COMMIT_SHORT} [skip ci]" || echo "No changes to commit"
+                            git commit -m "ci: update deployment image tag to ${GIT_COMMIT_SHORT} [ci skip]" || echo "No changes to commit"
                             git push https://${GIT_USER_NAME}:${GITHUB_TOKEN}@github.com/${GIT_USER_NAME}/${GIT_REPO_NAME}.git HEAD:master
                         """
                     }
@@ -77,12 +96,16 @@ pipeline {
 
     post {
         always {
-            // Post Cleanup: Remove local Docker images and dangling layers to save disk space
-            sh """
-                docker rmi ${DOCKER_IMAGE}:${GIT_COMMIT_SHORT} || true
-                docker rmi ${DOCKER_IMAGE}:latest || true
-                docker image prune -f || true
-            """
+            script {
+                if (env.GIT_COMMIT_SHORT) {
+                    // Post Cleanup: Remove local Docker images and dangling layers to save disk space
+                    sh """
+                        docker rmi ${DOCKER_IMAGE}:${GIT_COMMIT_SHORT} || true
+                        docker rmi ${DOCKER_IMAGE}:latest || true
+                        docker image prune -f || true
+                    """
+                }
+            }
         }
     }
 }
