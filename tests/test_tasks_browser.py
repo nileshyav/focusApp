@@ -132,3 +132,73 @@ def test_xss_and_quote_titles_render_safely(page: Page, live_server_url: str) ->
     todo_item.locator(".btn-task-play").click()
     assert page.locator("#active-task-title").inner_text() == payload
     page.locator("#start-btn").click()  # pause cleanly
+
+
+def test_charcoal_task_and_modal_accessibility_contrast(
+    page: Page, live_server_url: str
+) -> None:
+    page.goto(f"{live_server_url}/", wait_until="domcontentloaded")
+    page.fill('#add-todo-form input[name="title"]', "Contrast Task")
+    page.click('#add-todo-form button[type="submit"]')
+
+    row = page.locator("#todo-list li").filter(has_text="Contrast Task")
+    row.wait_for(state="visible")
+
+    # Verify body, h1, task row, and task title use Charcoal Black semantic tokens (not slate-950/900)
+    styles = page.evaluate(
+        """() => {
+            const body = getComputedStyle(document.body);
+            const h1 = getComputedStyle(document.querySelector('h1'));
+            const rowEl = document.querySelector('#todo-list li');
+            const row = getComputedStyle(rowEl);
+            const title = getComputedStyle(rowEl.querySelector('span.cursor-pointer'));
+            return {
+                colorScheme: getComputedStyle(document.documentElement).colorScheme,
+                bodyBg: body.backgroundColor,
+                bodyColor: body.color,
+                h1Color: h1.color,
+                rowBg: row.backgroundColor,
+                titleColor: title.color,
+            };
+        }"""
+    )
+    assert styles["colorScheme"] == "dark"
+    assert styles["bodyBg"] == "rgb(18, 18, 21)"
+    assert styles["bodyColor"] == "rgb(244, 244, 245)"
+    assert styles["h1Color"] == "rgb(244, 244, 245)"
+    assert styles["rowBg"] == "rgba(34, 34, 40, 0.86)"
+    assert styles["titleColor"] == "rgb(244, 244, 245)"
+
+    # Keyboard Tab focus onto clickable task title shows visible :focus-visible outline and Enter opens modal
+    row.locator('input[type="checkbox"]').focus()
+    page.keyboard.press("Tab")
+    focus_outline = page.evaluate(
+        """() => {
+            const el = document.activeElement;
+            const cs = getComputedStyle(el);
+            return {
+                tag: el?.tagName,
+                outlineStyle: cs.outlineStyle,
+                outlineWidth: parseFloat(cs.outlineWidth),
+            };
+        }"""
+    )
+    assert focus_outline["tag"] == "SPAN"
+    assert focus_outline["outlineStyle"] != "none"
+    assert focus_outline["outlineWidth"] >= 2
+
+    page.keyboard.press("Enter")
+    page.locator("#task_detail_modal").wait_for(state="visible")
+
+    modal_styles = page.evaluate(
+        """() => {
+            const box = getComputedStyle(document.querySelector('#task_detail_modal .modal-box'));
+            const titleInput = getComputedStyle(document.querySelector('#task-title-input'));
+            return {
+                boxBg: box.backgroundColor,
+                inputColor: titleInput.color,
+            };
+        }"""
+    )
+    assert modal_styles["boxBg"] == "rgb(26, 26, 31)"
+    assert modal_styles["inputColor"] == "rgb(244, 244, 245)"

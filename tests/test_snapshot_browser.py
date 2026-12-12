@@ -186,3 +186,36 @@ def test_workspace_snapshot_merge_preserves_existing_and_remaps_ids(
     assert "1/1" in imported_row.inner_text()
     assert "1/1" not in local_row.inner_text()
     assert page.locator("#completed-count").inner_text() == "1"
+
+
+def test_workspace_snapshot_exports_charcoal_default_and_handles_invalid_theme(
+    browser: Browser, live_server_url: str, tmp_path: Path
+) -> None:
+    ctx = browser.new_context(accept_downloads=True)
+    try:
+        page = ctx.new_page()
+        page.goto(f"{live_server_url}/", wait_until="domcontentloaded")
+
+        with page.expect_download() as download_info:
+            page.click("#export-workspace-btn")
+        snap_file = tmp_path / "default-theme-snapshot.json"
+        download_info.value.save_as(snap_file)
+
+        data = json.loads(snap_file.read_text(encoding="utf-8"))
+        assert data["preferences"]["theme"] == "charcoal"
+
+        # Import snapshot with invalid theme -> falls back safely to charcoal
+        data["preferences"]["theme"] = "invalid-theme-xyz"
+        bad_theme_file = tmp_path / "invalid-theme-snapshot.json"
+        bad_theme_file.write_text(json.dumps(data), encoding="utf-8")
+
+        page.select_option("#theme-selector", "night")
+        page.set_input_files("#import-snapshot-input", str(bad_theme_file))
+        page.locator("#import-replace-btn").wait_for(state="visible")
+        page.click("#import-replace-btn")
+        page.locator("#import_snapshot_modal").wait_for(state="hidden")
+
+        assert page.locator("html").get_attribute("data-theme") == "charcoal"
+        assert page.locator("#theme-selector").input_value() == "charcoal"
+    finally:
+        ctx.close()

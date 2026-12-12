@@ -7,7 +7,7 @@ export function calculateDeadlineInfo(deadlineStr) {
         return {
             text: "Set deadline",
             status: "none",
-            cssClass: "bg-slate-800/80 text-slate-400 border-white/10 hover:border-white/30",
+            cssClass: "theme-neutral-badge",
         };
     }
 
@@ -28,40 +28,40 @@ export function calculateDeadlineInfo(deadlineStr) {
             return {
                 text: "⚠️ Due Today",
                 status: "today",
-                cssClass: "bg-amber-500/20 text-amber-300 border-amber-500/40",
+                cssClass: "theme-status-warning",
             };
         }
         if (diff === 1) {
             return {
                 text: "⏳ 1 day left",
                 status: "future",
-                cssClass: "bg-indigo-500/20 text-indigo-300 border-indigo-500/40",
+                cssClass: "theme-accent-badge",
             };
         }
         if (diff > 1) {
             return {
                 text: `⏳ ${diff} days left`,
                 status: "future",
-                cssClass: "bg-indigo-500/20 text-indigo-300 border-indigo-500/40",
+                cssClass: "theme-accent-badge",
             };
         }
         if (diff === -1) {
             return {
                 text: "🚨 1 day overdue",
                 status: "overdue",
-                cssClass: "bg-rose-500/20 text-rose-300 border-rose-500/40",
+                cssClass: "theme-status-error",
             };
         }
         return {
             text: `🚨 ${Math.abs(diff)} days overdue`,
             status: "overdue",
-            cssClass: "bg-rose-500/20 text-rose-300 border-rose-500/40",
+            cssClass: "theme-status-error",
         };
     } catch {
         return {
             text: "Set deadline",
             status: "none",
-            cssClass: "bg-slate-800/80 text-slate-400 border-white/10",
+            cssClass: "theme-neutral-badge",
         };
     }
 }

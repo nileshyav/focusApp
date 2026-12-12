@@ -342,10 +342,20 @@ export async function initTimer() {
     document.getElementById("btn-focus")?.addEventListener("click", () => void switchMode("focus"));
     document.getElementById("btn-short")?.addEventListener("click", () => void switchMode("shortBreak"));
     document.getElementById("btn-long")?.addEventListener("click", () => void switchMode("longBreak"));
-    document.getElementById("digit-mm")?.addEventListener("click", () => enableInlineEdit("mm"));
-    document.getElementById("digit-mm")?.addEventListener("dblclick", () => enableInlineEdit("mm"));
-    document.getElementById("digit-ss")?.addEventListener("click", () => enableInlineEdit("ss"));
-    document.getElementById("digit-ss")?.addEventListener("dblclick", () => enableInlineEdit("ss"));
+    const bindDigitEdit = (id, unit) => {
+        const node = document.getElementById(id);
+        if (!node) return;
+        node.addEventListener("click", () => enableInlineEdit(unit));
+        node.addEventListener("dblclick", () => enableInlineEdit(unit));
+        node.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                enableInlineEdit(unit);
+            }
+        });
+    };
+    bindDigitEdit("digit-mm", "mm");
+    bindDigitEdit("digit-ss", "ss");
     document.getElementById("timer-set-btn")?.addEventListener("click", saveInlineEdit);
     document.getElementById("start-btn")?.addEventListener("click", toggleTimer);
     document.getElementById("reset-timer-btn")?.addEventListener("click", () => void resetTimer());

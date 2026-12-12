@@ -8,13 +8,35 @@ const COMPONENT_INDEX_KEY = "component_hover_index_active";
 const FREEFORM_ACTIVE_KEY = "pomodoro_freeform_active";
 const FREEFORM_POS_KEY = "pomodoro_freeform_positions";
 
+export const DEFAULT_THEME = "charcoal";
+export const VALID_THEMES = [
+    "charcoal",
+    "night",
+    "dracula",
+    "dim",
+    "cyberpunk",
+    "synthwave",
+    "emerald",
+];
+const VALID_THEME_SET = new Set(VALID_THEMES);
+
 let freeformObserverInitialized = false;
 
+export function resolveValidTheme(themeName) {
+    return typeof themeName === "string" && VALID_THEME_SET.has(themeName)
+        ? themeName
+        : DEFAULT_THEME;
+}
+
 export function applyThemeState() {
-    const savedTheme = localStorage.getItem(THEME_KEY) || "night";
-    document.documentElement.setAttribute("data-theme", savedTheme);
+    const rawTheme = localStorage.getItem(THEME_KEY);
+    const activeTheme = resolveValidTheme(rawTheme);
+    document.documentElement.setAttribute("data-theme", activeTheme);
     const selector = document.getElementById("theme-selector");
-    if (selector) selector.value = savedTheme;
+    if (selector) selector.value = activeTheme;
+    document.dispatchEvent(
+        new CustomEvent("workspace:theme-changed", { detail: { theme: activeTheme } })
+    );
 }
 
 export function applyComponentIndexState() {

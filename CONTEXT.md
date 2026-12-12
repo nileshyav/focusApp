@@ -20,6 +20,10 @@ _Avoid_: Ticket, issue, story
 A timed Pomodoro duration interval recorded to measure productivity.
 _Avoid_: Interval, work block, log
 
+**Charcoal Black**:
+The default high-contrast dark UI visual aesthetic utilizing deep charcoal surfaces and accessible content colors across the Workspace and analytics views.
+_Avoid_: Pure black, OLED black, Fixed-only theme
+
 **Night Glass**:
-The default dark UI visual aesthetic utilizing glassmorphism gradients and frosted background panels alongside selectable themes.
-_Avoid_: Fixed-only theme
+A selectable dark UI visual aesthetic utilizing glassmorphism gradients and frosted background panels.
+_Avoid_: Default theme, Fixed-only theme

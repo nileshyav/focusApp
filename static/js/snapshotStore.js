@@ -4,6 +4,7 @@
 
 import { openWorkspaceDb, waitForTransaction, wrapRequest } from "./db.js";
 import { buildTaskRecord, getSortPreference, setSortPreference } from "./storage.js";
+import { DEFAULT_THEME, resolveValidTheme } from "./uiShell.js";
 
 const VALID_MODES = new Set(["focus", "shortBreak", "longBreak"]);
 
@@ -32,7 +33,7 @@ export async function exportWorkspaceSnapshot() {
         focusSessions,
         preferences: {
             sortBy: getSortPreference(),
-            theme: localStorage.getItem("pomodoro_ui_theme") || "night",
+            theme: resolveValidTheme(localStorage.getItem("pomodoro_ui_theme") || DEFAULT_THEME),
             freeformActive: localStorage.getItem("pomodoro_freeform_active") || "false",
             freeformPositions: localStorage.getItem("pomodoro_freeform_positions") || null,
             componentIndexActive: localStorage.getItem("component_hover_index_active") || "false",
@@ -108,7 +109,7 @@ function restorePreferences(prefs) {
 
     if (prefs.sortBy) setSortPreference(prefs.sortBy);
     if (typeof prefs.theme === "string" && prefs.theme) {
-        localStorage.setItem("pomodoro_ui_theme", prefs.theme);
+        localStorage.setItem("pomodoro_ui_theme", resolveValidTheme(prefs.theme));
     }
     if (prefs.freeformActive !== undefined) {
         localStorage.setItem(

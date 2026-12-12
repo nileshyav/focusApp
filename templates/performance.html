@@ -1,9 +1,20 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="night">
+<html lang="en" data-theme="charcoal">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (() => {
+            const valid = new Set(["charcoal", "night", "dracula", "dim", "cyberpunk", "synthwave", "emerald"]);
+            try {
+                const saved = localStorage.getItem("pomodoro_ui_theme");
+                document.documentElement.setAttribute("data-theme", valid.has(saved) ? saved : "charcoal");
+            } catch {
+                document.documentElement.setAttribute("data-theme", "charcoal");
+            }
+        })();
+    </script>
     <title>Performance Report Summary - Productivity Dashboard</title>
 
     <!-- Tailwind CSS + DaisyUI CDN -->
@@ -34,58 +45,25 @@
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
         }
-
-        /* Component Hover Index Badges */
-        .dev-badge {
-            display: none;
-            align-items: center;
-            justify-content: center;
-            min-width: 16px;
-            height: 16px;
-            padding: 0 3.5px;
-            border-radius: 9999px;
-            background: #6366f1;
-            color: #ffffff;
-            font-size: 8.5px;
-            font-weight: 800;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            box-shadow: 0 0 6px rgba(99, 102, 241, 0.6);
-            user-select: none;
-            line-height: 1;
-            flex-shrink: 0;
-            cursor: help;
-            transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .dev-badge:hover {
-            transform: scale(1.3);
-            background: #4f46e5;
-            box-shadow: 0 0 12px rgba(99, 102, 241, 0.9);
-        }
-
-        /* Active Component Hover Index displays all badges */
-        body.show-component-index .dev-badge {
-            display: inline-flex !important;
-        }
     </style>
 </head>
 
-<body class="bg-slate-950 min-h-screen text-slate-100 p-4 md:p-8 flex flex-col items-center relative overflow-x-hidden">
+<body class="theme-canvas min-h-screen p-4 md:p-8 flex flex-col items-center relative overflow-x-hidden">
 
     <!-- ========================================== -->
     <!-- [①] HEADER TOOLBAR COMPONENT               -->
     <!-- ========================================== -->
-    <header class="w-full flex flex-col md:flex-row items-center justify-between gap-4 mb-8 p-6 bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl">
+    <header class="w-full flex flex-col md:flex-row items-center justify-between gap-4 mb-8 p-6 theme-card backdrop-blur-xl rounded-2xl border">
         <div class="flex items-center gap-3">
             <span class="dev-badge text-xs" title="[①] Header Toolbar Component">1</span>
-            <div class="p-3 bg-gradient-to-tr from-indigo-600 to-purple-600 rounded-xl shadow-lg shadow-indigo-500/30">
-                <i class="fa-solid fa-chart-line text-2xl text-white"></i>
+            <div class="p-3 theme-cta-btn rounded-xl">
+                <i class="fa-solid fa-chart-line text-2xl"></i>
             </div>
             <div>
-                <h1 class="text-xl md:text-2xl font-black tracking-tight bg-gradient-to-r from-white via-slate-100 to-indigo-200 bg-clip-text text-transparent">
+                <h1 class="text-xl md:text-2xl font-black tracking-tight theme-heading">
                     Performance Report Summary
                 </h1>
-                <p class="text-xs md:text-sm text-slate-400">
+                <p class="text-xs md:text-sm theme-text-secondary">
                     Weekly Pomodoro Study Analytics • Focus Trends & Tracked Sessions
                 </p>
             </div>
@@ -96,17 +74,18 @@
             <div class="flex items-center gap-1">
                 <span class="dev-badge" title="[①.D] Dashboard Navigation Link">1D</span>
                 <a href="/" 
-                   class="btn btn-sm bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white border-none shadow-md shadow-indigo-500/20 text-xs gap-2">
+                   class="btn btn-sm theme-cta-btn text-xs gap-2 font-semibold">
                     <i class="fa-solid fa-arrow-left"></i>
                     <span>Back to Dashboard</span>
                 </a>
             </div>
 
             <!-- [①.B] UI Theme Selector Dropdown -->
-            <div class="flex items-center gap-2 bg-slate-900/80 p-2 rounded-xl border border-white/10 shadow-lg">
+            <div class="flex items-center gap-2 theme-elevated p-2 rounded-xl border shadow-lg">
                 <span class="dev-badge" title="[①.B] UI Theme Selector Dropdown">1B</span>
-                <i class="fa-solid fa-palette text-indigo-400"></i>
-                <select id="theme-selector" class="select select-sm select-bordered select-primary text-xs">
+                <i class="fa-solid fa-palette theme-accent-text"></i>
+                <select id="theme-selector" class="select select-sm select-bordered select-primary theme-input text-xs">
+                    <option value="charcoal">🖤 Charcoal Black</option>
                     <option value="night">🌙 Night Glass</option>
                     <option value="dracula">🧛 Dracula Dark</option>
                     <option value="dim">🌲 Nordic Dim</option>
@@ -130,71 +109,71 @@
         <section class="relative">
             <div class="flex items-center gap-2 mb-4">
                 <span class="dev-badge" title="[⑤.A] Key Metrics Stat Grid">5A</span>
-                <h2 class="text-sm font-bold uppercase tracking-wider text-indigo-400">Overview Highlights</h2>
+                <h2 class="text-sm font-bold uppercase tracking-wider theme-accent-text">Overview Highlights</h2>
             </div>
             
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <!-- Stat Card 1: Weekly Total Focus Hours -->
-                <div class="card bg-slate-900/70 backdrop-blur-xl border border-white/10 p-5 shadow-xl hover:border-indigo-500/50 transition">
+                <div class="card theme-card backdrop-blur-xl border p-5 transition">
                     <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-semibold text-slate-400">Weekly Focus Time</span>
-                        <div class="w-9 h-9 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+                        <span class="text-xs font-semibold theme-text-secondary">Weekly Focus Time</span>
+                        <div class="w-9 h-9 rounded-xl theme-accent-badge border flex items-center justify-center">
                             <i class="fa-solid fa-clock text-base"></i>
                         </div>
                     </div>
-                    <div class="text-3xl font-black text-white tracking-tight">
-                        <span id="kpi-weekly-hours">0</span> <span class="text-sm font-normal text-slate-400">hrs</span>
+                    <div class="text-3xl font-black theme-text-primary tracking-tight">
+                        <span id="kpi-weekly-hours">0</span> <span class="text-sm font-normal theme-text-secondary">hrs</span>
                     </div>
-                    <div class="mt-2 text-xs text-emerald-400 flex items-center gap-1">
+                    <div class="mt-2 text-xs theme-text-success flex items-center gap-1">
                         <i class="fa-solid fa-arrow-trend-up"></i>
                         <span id="kpi-weekly-trend">0% vs last week</span>
                     </div>
                 </div>
 
                 <!-- Stat Card 2: Tasks Completed -->
-                <div class="card bg-slate-900/70 backdrop-blur-xl border border-white/10 p-5 shadow-xl hover:border-emerald-500/50 transition">
+                <div class="card theme-card backdrop-blur-xl border p-5 transition">
                     <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-semibold text-slate-400">Tasks Completed</span>
-                        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+                        <span class="text-xs font-semibold theme-text-secondary">Tasks Completed</span>
+                        <div class="w-9 h-9 rounded-xl theme-status-success border flex items-center justify-center">
                             <i class="fa-solid fa-circle-check text-base"></i>
                         </div>
                     </div>
-                    <div class="text-3xl font-black text-white tracking-tight">
-                        <span id="kpi-completed-tasks">0</span> <span class="text-sm font-normal text-slate-400">tasks</span>
+                    <div class="text-3xl font-black theme-text-primary tracking-tight">
+                        <span id="kpi-completed-tasks">0</span> <span class="text-sm font-normal theme-text-secondary">tasks</span>
                     </div>
-                    <div class="mt-2 text-xs text-emerald-400">
+                    <div class="mt-2 text-xs theme-text-success">
                         🎯 Active productivity log
                     </div>
                 </div>
 
                 <!-- Stat Card 3: Daily Average -->
-                <div class="card bg-slate-900/70 backdrop-blur-xl border border-white/10 p-5 shadow-xl hover:border-amber-500/50 transition">
+                <div class="card theme-card backdrop-blur-xl border p-5 transition">
                     <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-semibold text-slate-400">Daily Average Focus</span>
-                        <div class="w-9 h-9 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400">
+                        <span class="text-xs font-semibold theme-text-secondary">Daily Average Focus</span>
+                        <div class="w-9 h-9 rounded-xl theme-status-warning border flex items-center justify-center">
                             <i class="fa-solid fa-bolt text-base"></i>
                         </div>
                     </div>
-                    <div class="text-3xl font-black text-white tracking-tight">
-                        <span id="kpi-avg-daily-hours">0</span> <span class="text-sm font-normal text-slate-400">hrs/day</span>
+                    <div class="text-3xl font-black theme-text-primary tracking-tight">
+                        <span id="kpi-avg-daily-hours">0</span> <span class="text-sm font-normal theme-text-secondary">hrs/day</span>
                     </div>
-                    <div class="mt-2 text-xs text-amber-300">
+                    <div class="mt-2 text-xs theme-text-warning">
                         🔥 Daily focus pacing
                     </div>
                 </div>
 
                 <!-- Stat Card 4: Average Karma Score -->
-                <div class="card bg-slate-900/70 backdrop-blur-xl border border-white/10 p-5 shadow-xl hover:border-purple-500/50 transition">
+                <div class="card theme-card backdrop-blur-xl border p-5 transition">
                     <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-semibold text-slate-400">Average Karma Score</span>
-                        <div class="w-9 h-9 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400">
+                        <span class="text-xs font-semibold theme-text-secondary">Average Karma Score</span>
+                        <div class="w-9 h-9 rounded-xl theme-karma-badge border flex items-center justify-center">
                             <i class="fa-solid fa-star text-base"></i>
                         </div>
                     </div>
-                    <div class="text-3xl font-black text-white tracking-tight">
-                        <span id="kpi-avg-karma">0.0</span> <span class="text-sm font-normal text-slate-400">/ 5.0</span>
+                    <div class="text-3xl font-black theme-text-primary tracking-tight">
+                        <span id="kpi-avg-karma">0.0</span> <span class="text-sm font-normal theme-text-secondary">/ 5.0</span>
                     </div>
-                    <div class="mt-2 text-xs text-purple-300">
+                    <div class="mt-2 text-xs theme-text-karma">
                         ⭐ Average task karma rating
                     </div>
                 </div>
@@ -204,37 +183,37 @@
         <!-- -------------------------------------- -->
         <!-- [⑤.E] TOTAL STUDY TIME PER WEEK CHART  -->
         <!-- -------------------------------------- -->
-        <section class="card bg-slate-900/70 backdrop-blur-xl border border-white/10 p-6 shadow-2xl">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between border-b border-white/10 pb-4 mb-6 gap-3">
+        <section class="card theme-card backdrop-blur-xl border p-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between border-b theme-border pb-4 mb-6 gap-3">
                 <div class="flex items-center gap-2">
                     <span class="dev-badge" title="[⑤.E] Total Study Time Per Week Chart (Fixed Y-Axis Horizontal Scroll)">5E</span>
-                    <i class="fa-solid fa-chart-simple text-purple-400 text-lg"></i>
+                    <i class="fa-solid fa-chart-simple theme-accent-text text-lg"></i>
                     <div>
-                        <h2 class="text-lg font-bold">Total Time Studied Per Week (Tracked Pomodoros)</h2>
-                        <p class="text-xs text-slate-400">↔️ Drag left/right or scroll wheel to navigate 6 months of data (Y-Axis Fixed)</p>
+                        <h2 class="text-lg font-bold theme-text-primary">Total Time Studied Per Week (Tracked Pomodoros)</h2>
+                        <p class="text-xs theme-text-secondary">↔️ Drag left/right or scroll wheel to navigate 6 months of data (Y-Axis Fixed)</p>
                     </div>
                 </div>
                 
                 <div class="flex flex-wrap items-center gap-2">
                     <!-- Zoom & Pan Controls -->
-                    <div class="join border border-white/10 rounded-xl p-1 bg-slate-950/80 shadow-inner">
+                    <div class="join border theme-elevated rounded-xl p-1 shadow-inner">
                         <button id="chart-zoom-in-btn"
                                 type="button"
-                                class="btn btn-xs join-item btn-ghost text-slate-300 hover:text-white gap-1 font-semibold"
+                                class="btn btn-xs join-item btn-ghost theme-text-secondary gap-1 font-semibold"
                                 title="Zoom in to inspect fewer weeks in detail">
-                            <i class="fa-solid fa-magnifying-glass-plus text-xs text-indigo-400"></i>
+                            <i class="fa-solid fa-magnifying-glass-plus text-xs theme-accent-text"></i>
                             <span>Zoom In</span>
                         </button>
                         <button id="chart-zoom-out-btn"
                                 type="button"
-                                class="btn btn-xs join-item btn-ghost text-slate-300 hover:text-white gap-1 font-semibold"
+                                class="btn btn-xs join-item btn-ghost theme-text-secondary gap-1 font-semibold"
                                 title="Zoom out to reveal more weeks">
-                            <i class="fa-solid fa-magnifying-glass-minus text-xs text-purple-400"></i>
+                            <i class="fa-solid fa-magnifying-glass-minus text-xs theme-text-karma"></i>
                             <span>Zoom Out</span>
                         </button>
                         <button id="chart-fit-all-btn"
                                 type="button"
-                                class="btn btn-xs join-item btn-ghost text-emerald-400 hover:text-emerald-300 gap-1 font-semibold"
+                                class="btn btn-xs join-item btn-ghost theme-text-success gap-1 font-semibold"
                                 title="Fit all 26 weeks (6 months) in a single holistic view">
                             <i class="fa-solid fa-expand text-xs"></i>
                             <span>Fit All View</span>
@@ -242,7 +221,7 @@
                     </div>
 
                     <!-- Chart Type Selector Buttons -->
-                    <div class="join border border-white/10 rounded-xl p-1 bg-slate-950/80 shadow-inner">
+                    <div class="join border theme-elevated rounded-xl p-1 shadow-inner">
                         <button id="chart-btn-bar" 
                                 type="button"
                                 class="btn btn-xs join-item btn-primary gap-1 font-semibold">
@@ -251,7 +230,7 @@
                         </button>
                         <button id="chart-btn-line" 
                                 type="button"
-                                class="btn btn-xs join-item btn-ghost text-slate-400 hover:text-white gap-1 font-semibold">
+                                class="btn btn-xs join-item btn-ghost theme-text-secondary gap-1 font-semibold">
                             <i class="fa-solid fa-chart-line text-xs"></i>
                             <span>Gradient Line</span>
                         </button>
@@ -270,15 +249,15 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
             <!-- [⑤.B] Weekly Performance Comparison Chart (2 Cols) -->
-            <section class="card bg-slate-900/70 backdrop-blur-xl border border-white/10 p-6 shadow-2xl lg:col-span-2">
-                <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
+            <section class="card theme-card backdrop-blur-xl border p-6 lg:col-span-2">
+                <div class="flex items-center justify-between border-b theme-border pb-4 mb-6">
                     <div class="flex items-center gap-2">
                         <span class="dev-badge" title="[⑤.B] Weekly Performance Comparison Chart">5B</span>
-                        <i class="fa-solid fa-chart-column text-indigo-400 text-lg"></i>
-                        <h2 class="text-lg font-bold">Weekly Performance Comparison (Mon - Sun)</h2>
+                        <i class="fa-solid fa-chart-column theme-accent-text text-lg"></i>
+                        <h2 class="text-lg font-bold theme-text-primary">Weekly Performance Comparison (Mon - Sun)</h2>
                     </div>
-                    <span class="text-xs text-slate-400 bg-slate-800/80 px-3 py-1 rounded-full border border-white/10">
-                        This Week: <strong id="badge-this-week-hours" class="text-indigo-400">0 hrs</strong>
+                    <span class="text-xs theme-text-secondary theme-elevated px-3 py-1 rounded-full border">
+                        This Week: <strong id="badge-this-week-hours" class="theme-accent-text">0 hrs</strong>
                     </span>
                 </div>
                 
@@ -288,12 +267,12 @@
             </section>
 
             <!-- [⑤.D] Task Priority Allocation Chart (1 Col) -->
-            <section class="card bg-slate-900/70 backdrop-blur-xl border border-white/10 p-6 shadow-2xl flex flex-col justify-between">
+            <section class="card theme-card backdrop-blur-xl border p-6 flex flex-col justify-between">
                 <div>
-                    <div class="flex items-center gap-2 border-b border-white/10 pb-4 mb-6">
+                    <div class="flex items-center gap-2 border-b theme-border pb-4 mb-6">
                         <span class="dev-badge" title="[⑤.D] Task Priority Distribution">5D</span>
-                        <i class="fa-solid fa-chart-pie text-indigo-400 text-lg"></i>
-                        <h2 class="text-lg font-bold">Priority Allocation</h2>
+                        <i class="fa-solid fa-chart-pie theme-accent-text text-lg"></i>
+                        <h2 class="text-lg font-bold theme-text-primary">Priority Allocation</h2>
                     </div>
                     
                     <div class="w-full h-[220px] flex items-center justify-center">
@@ -301,18 +280,18 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/10 text-center">
-                    <div class="bg-rose-500/10 border border-rose-500/20 p-2 rounded-xl">
-                        <div class="text-xs text-rose-400 font-bold">High</div>
-                        <div id="priority-count-high" class="text-lg font-black text-white">0</div>
+                <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t theme-border text-center">
+                    <div class="theme-status-error border p-2 rounded-xl">
+                        <div class="text-xs font-bold">High</div>
+                        <div id="priority-count-high" class="text-lg font-black theme-text-primary">0</div>
                     </div>
-                    <div class="bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl">
-                        <div class="text-xs text-amber-400 font-bold">Medium</div>
-                        <div id="priority-count-medium" class="text-lg font-black text-white">0</div>
+                    <div class="theme-status-warning border p-2 rounded-xl">
+                        <div class="text-xs font-bold">Medium</div>
+                        <div id="priority-count-medium" class="text-lg font-black theme-text-primary">0</div>
                     </div>
-                    <div class="bg-emerald-500/10 border border-emerald-500/20 p-2 rounded-xl">
-                        <div class="text-xs text-emerald-400 font-bold">Low</div>
-                        <div id="priority-count-low" class="text-lg font-black text-white">0</div>
+                    <div class="theme-status-success border p-2 rounded-xl">
+                        <div class="text-xs font-bold">Low</div>
+                        <div id="priority-count-low" class="text-lg font-black theme-text-primary">0</div>
                     </div>
                 </div>
             </section>
@@ -324,9 +303,9 @@
     <!-- ========================================== -->
     <!-- FOOTER COMPONENT WITH COMPONENT INDEX TOGGLE -->
     <!-- ========================================== -->
-    <footer class="w-full mt-auto py-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400 px-4">
+    <footer class="w-full mt-auto py-6 border-t theme-border flex flex-wrap items-center justify-between gap-4 text-xs theme-text-secondary px-4">
         <div class="flex items-center gap-2">
-            <i class="fa-solid fa-chart-line text-indigo-400"></i>
+            <i class="fa-solid fa-chart-line theme-accent-text"></i>
             <span>Performance Analytics Report</span>
         </div>
 
@@ -335,9 +314,9 @@
             <span class="dev-badge" title="[①.C] Component Hover Index Toggle Button">1C</span>
             <button id="component-index-toggle-btn" 
                     type="button"
-                    class="btn btn-sm btn-outline border-white/20 hover:bg-white/10 text-xs gap-2"
+                    class="btn btn-sm btn-outline theme-outline-btn text-xs gap-2"
                     title="Toggle component hover index numbering badges ON/OFF">
-                <i class="fa-solid fa-hashtag text-indigo-400"></i>
+                <i class="fa-solid fa-hashtag theme-accent-text"></i>
                 <span id="component-index-btn-text">Component Index: OFF</span>
             </button>
         </div>

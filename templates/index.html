@@ -1,8 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="night">
+<html lang="en" data-theme="charcoal">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (() => {
+            const valid = new Set(["charcoal", "night", "dracula", "dim", "cyberpunk", "synthwave", "emerald"]);
+            try {
+                const saved = localStorage.getItem("pomodoro_ui_theme");
+                document.documentElement.setAttribute("data-theme", valid.has(saved) ? saved : "charcoal");
+            } catch {
+                document.documentElement.setAttribute("data-theme", "charcoal");
+            }
+        })();
+    </script>
     <title>Productivity Dashboard nilesh - Pomodoro & Todo</title>
 
     <!-- Tailwind CSS CDN -->
@@ -21,9 +32,6 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.12) 0px, transparent 50%);
         }
 
         .timer-digit {
@@ -32,17 +40,6 @@
             border-radius: 12px;
             border: 2px dashed transparent;
             transition: all 0.2s ease;
-        }
-
-        .timer-digit:hover {
-            border-color: currentColor;
-            background: rgba(255, 255, 255, 0.1);
-            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
-        }
-
-        .edit-num-input::selection {
-            background: #818cf8;
-            color: #000000;
         }
 
         .freeform-card {
@@ -64,39 +61,6 @@
             cursor: grabbing;
         }
 
-        /* Component Hover Index Badges (Hidden by default; toggled via Header button) */
-        .dev-badge {
-            display: none;
-            align-items: center;
-            justify-content: center;
-            min-width: 16px;
-            height: 16px;
-            padding: 0 3.5px;
-            border-radius: 9999px;
-            background: #6366f1;
-            color: #ffffff;
-            font-size: 8.5px;
-            font-weight: 800;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            box-shadow: 0 0 6px rgba(99, 102, 241, 0.6);
-            user-select: none;
-            line-height: 1;
-            flex-shrink: 0;
-            cursor: help;
-            transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .dev-badge:hover {
-            transform: scale(1.3);
-            background: #4f46e5;
-            box-shadow: 0 0 12px rgba(99, 102, 241, 0.9);
-        }
-
-        /* Active Component Hover Index displays all badges */
-        body.show-component-index .dev-badge {
-            display: inline-flex !important;
-        }
-
         /* Default mode (Freeform OFF): Cap todo-list max height to 420px */
         #todo-list {
             max-height: 420px;
@@ -110,7 +74,7 @@
     </style>
 </head>
 
-<body class="bg-slate-950 min-h-screen text-slate-100 p-4 md:p-8 flex flex-col items-center relative overflow-x-hidden">
+<body class="theme-canvas min-h-screen p-4 md:p-8 flex flex-col items-center relative overflow-x-hidden">
 
     <!-- ========================================== -->
     <!-- [①] HEADER TOOLBAR COMPONENT               -->
@@ -119,10 +83,10 @@
         <div class="text-center md:text-left flex items-center gap-3">
             <span class="dev-badge text-xs" title="[①] Main Header Toolbar Component">1</span>
             <div>
-                <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-400 via-purple-300 to-emerald-400 bg-clip-text text-transparent mb-1">
+                <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight theme-heading mb-1">
                     Focus & Task Workspace
                 </h1>
-                <p class="text-xs md:text-sm text-slate-400">
+                <p class="text-xs md:text-sm theme-text-secondary">
                     Pomodoro timer
                 </p>
             </div>
@@ -133,7 +97,7 @@
             <div class="flex items-center gap-1">
                 <span class="dev-badge" title="[①.D] Performance Report Page Link">1D</span>
                 <a href="/performance" 
-                   class="btn btn-sm bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white border-none shadow-md shadow-indigo-500/20 text-xs gap-2">
+                   class="btn btn-sm theme-cta-btn text-xs gap-2 font-semibold">
                     <i class="fa-solid fa-chart-line"></i>
                     <span>Performance Report</span>
                 </a>
@@ -144,17 +108,18 @@
                 <span class="dev-badge" title="[①.A] Freeform Mode Toggle Button">1A</span>
                 <button id="freeform-toggle-btn" 
                         type="button"
-                        class="btn btn-sm btn-outline border-white/20 hover:bg-white/10 text-xs gap-2">
-                    <i class="fa-solid fa-up-down-left-right text-indigo-400"></i>
+                        class="btn btn-sm btn-outline theme-outline-btn text-xs gap-2">
+                    <i class="fa-solid fa-up-down-left-right theme-accent-text"></i>
                     <span id="freeform-btn-text">Freeform Mode: OFF</span>
                 </button>
             </div>
 
             <!-- [①.B] UI Theme Selector Dropdown -->
-            <div class="flex items-center gap-2 bg-slate-900/80 p-2 rounded-xl border border-white/10 shadow-lg">
+            <div class="flex items-center gap-2 theme-card p-2 rounded-xl border">
                 <span class="dev-badge" title="[①.B] UI Theme Selector Dropdown">1B</span>
-                <i class="fa-solid fa-palette text-indigo-400"></i>
-                <select id="theme-selector" class="select select-sm select-bordered select-primary text-xs">
+                <i class="fa-solid fa-palette theme-accent-text"></i>
+                <select id="theme-selector" class="select select-sm select-bordered select-primary theme-input text-xs">
+                    <option value="charcoal">🖤 Charcoal Black</option>
                     <option value="night">🌙 Night Glass</option>
                     <option value="dracula">🧛 Dracula Dark</option>
                     <option value="dim">🌲 Nordic Dim</option>
@@ -168,16 +133,16 @@
             <div class="flex items-center gap-2">
                 <button id="export-workspace-btn"
                         type="button"
-                        class="btn btn-sm btn-outline border-white/20 hover:bg-white/10 text-xs gap-1.5"
+                        class="btn btn-sm btn-outline theme-outline-btn text-xs gap-1.5"
                         title="Export Workspace Snapshot (.json)">
-                    <i class="fa-solid fa-download text-indigo-400"></i>
+                    <i class="fa-solid fa-download theme-accent-text"></i>
                     <span>Export</span>
                 </button>
                 <button id="import-workspace-btn"
                         type="button"
-                        class="btn btn-sm btn-outline border-white/20 hover:bg-white/10 text-xs gap-1.5"
+                        class="btn btn-sm btn-outline theme-outline-btn text-xs gap-1.5"
                         title="Import Workspace Snapshot (.json)">
-                    <i class="fa-solid fa-upload text-emerald-400"></i>
+                    <i class="fa-solid fa-upload theme-text-success"></i>
                     <span>Import</span>
                 </button>
                 <input id="import-snapshot-input"
@@ -196,31 +161,31 @@
         <!-- -------------------------------------- -->
         <!-- [②] POMODORO TIMER COMPONENT          -->
         <!-- -------------------------------------- -->
-        <section id="pomodoro-card" class="card bg-slate-900/70 backdrop-blur-xl shadow-2xl border border-white/10 flex-1 p-6 md:p-8 flex flex-col items-center text-center">
-            <div class="drag-handle-bar hidden w-full bg-slate-950/60 p-2 rounded-t-xl mb-4 text-xs text-slate-400 flex items-center justify-between border-b border-white/10">
-                <span class="flex items-center gap-2 font-bold"><i class="fa-solid fa-grip-vertical text-indigo-400"></i> Drag Pomodoro</span>
-                <i class="fa-solid fa-up-down-left-right text-xs opacity-50"></i>
+        <section id="pomodoro-card" class="card theme-card backdrop-blur-xl border flex-1 p-6 md:p-8 flex flex-col items-center text-center">
+            <div class="drag-handle-bar hidden w-full theme-elevated p-2 rounded-t-xl mb-4 text-xs theme-text-secondary flex items-center justify-between border-b theme-border">
+                <span class="flex items-center gap-2 font-bold"><i class="fa-solid fa-grip-vertical theme-accent-text"></i> Drag Pomodoro</span>
+                <i class="fa-solid fa-up-down-left-right text-xs opacity-60"></i>
             </div>
 
-            <div class="flex items-center justify-center gap-3 border-b border-white/10 pb-4 mb-6 w-full">
+            <div class="flex items-center justify-center gap-3 border-b theme-border pb-4 mb-6 w-full">
                 <span class="dev-badge text-xs" title="[②] Pomodoro Timer Component">2</span>
-                <i class="fa-regular fa-clock text-2xl text-indigo-400"></i>
-                <h2 class="text-xl font-bold tracking-wide">Pomodoro Timer</h2>
+                <i class="fa-regular fa-clock text-2xl theme-accent-text"></i>
+                <h2 class="text-xl font-bold tracking-wide theme-text-primary">Pomodoro Timer</h2>
             </div>
 
             <!-- [②.A] Active Focus Task Banner -->
-            <div class="alert bg-indigo-500/10 border-indigo-500/30 text-sm py-2 px-4 mb-6 flex items-center justify-between w-full shadow-inner">
+            <div class="alert theme-accent-banner border text-sm py-2 px-4 mb-6 flex items-center justify-between w-full shadow-inner">
                 <div class="flex items-center gap-2">
                     <span class="dev-badge" title="[②.A] Active Focus Task Banner">2A</span>
-                    <i class="fa-solid fa-bullseye text-indigo-400"></i>
-                    <span>Focusing on: <strong id="active-task-title" class="text-indigo-300 font-bold">None (Click ▶️ on a task)</strong></span>
+                    <i class="fa-solid fa-bullseye theme-accent-text"></i>
+                    <span>Focusing on: <strong id="active-task-title" class="theme-accent-text font-bold">None (Click ▶️ on a task)</strong></span>
                 </div>
             </div>
 
             <!-- [②.B] Mode Selector Buttons -->
             <div class="flex items-center gap-2 mb-6">
                 <span class="dev-badge" title="[②.B] Mode Selector Buttons">2B</span>
-                <div class="join bg-slate-950/60 p-1.5 rounded-full border border-white/10">
+                <div class="join theme-elevated p-1.5 rounded-full border">
                     <button id="btn-focus" type="button" class="btn btn-sm btn-primary rounded-full join-item font-semibold px-4">Focus (25m)</button>
                     <button id="btn-short" type="button" class="btn btn-sm btn-ghost rounded-full join-item font-semibold px-4">Short Break (5m)</button>
                     <button id="btn-long" type="button" class="btn btn-sm btn-ghost rounded-full join-item font-semibold px-4">Long Break (15m)</button>
@@ -231,33 +196,33 @@
             <div class="flex flex-col items-center my-4" id="display-wrapper">
                 <div class="flex items-center gap-2">
                     <span class="dev-badge" title="[②.C] Clickable / Double-Clickable Timer Display">2C</span>
-                    <div class="font-mono text-6xl md:text-7xl font-extrabold tracking-tighter text-indigo-400 drop-shadow-[0_0_35px_rgba(99,102,241,0.35)] flex items-center gap-1 select-none" id="timer-display">
-                        <span id="digit-mm" class="timer-digit" 
+                    <div class="font-mono text-6xl md:text-7xl font-extrabold tracking-tighter theme-timer-display flex items-center gap-1 select-none" id="timer-display">
+                        <span id="digit-mm" class="timer-digit" tabindex="0" role="button"
                               title="Click or double-click to edit minutes">25</span>
                         <span class="opacity-60">:</span>
-                        <span id="digit-ss" class="timer-digit" 
+                        <span id="digit-ss" class="timer-digit" tabindex="0" role="button"
                               title="Click or double-click to edit seconds">00</span>
                     </div>
                 </div>
-                <span class="text-xs text-slate-400 mt-2 flex items-center gap-1.5">
-                    <i class="fa-solid fa-i-cursor text-indigo-400"></i> Click or double-click numbers to select & edit
+                <span class="text-xs theme-text-secondary mt-2 flex items-center gap-1.5">
+                    <i class="fa-solid fa-i-cursor theme-accent-text"></i> Click or double-click numbers to select & edit
                 </span>
             </div>
 
-            <div class="hidden items-center gap-2 my-4 bg-slate-950 p-4 rounded-2xl border-2 border-indigo-500 shadow-2xl" id="timer-edit-box">
-                <input type="number" id="input-mm" class="input input-bordered input-primary w-24 text-3xl font-mono font-bold text-center edit-num-input" min="0" max="999" value="25" placeholder="MM">
-                <span class="text-3xl font-mono font-bold text-slate-400">:</span>
-                <input type="number" id="input-ss" class="input input-bordered input-primary w-24 text-3xl font-mono font-bold text-center edit-num-input" min="0" max="59" value="00" placeholder="SS">
+            <div class="hidden items-center gap-2 my-4 theme-elevated p-4 rounded-2xl border-2 border-primary shadow-2xl" id="timer-edit-box">
+                <input type="number" id="input-mm" class="input input-bordered input-primary theme-input w-24 text-3xl font-mono font-bold text-center edit-num-input" min="0" max="999" value="25" placeholder="MM">
+                <span class="text-3xl font-mono font-bold theme-text-secondary">:</span>
+                <input type="number" id="input-ss" class="input input-bordered input-primary theme-input w-24 text-3xl font-mono font-bold text-center edit-num-input" min="0" max="59" value="00" placeholder="SS">
                 <button id="timer-set-btn" type="button" class="btn btn-primary btn-sm ml-2 font-bold px-4">Set</button>
             </div>
 
             <!-- [②.D] Timer Control Buttons -->
             <div class="flex items-center gap-4 my-6">
                 <span class="dev-badge" title="[②.D] Timer Controls">2D</span>
-                <button type="button" class="btn btn-primary font-bold px-8 shadow-lg shadow-indigo-500/30 hover:scale-105 transition-all" id="start-btn">
+                <button type="button" class="btn btn-primary font-bold px-8 shadow-lg hover:scale-105 transition-all" id="start-btn">
                     <i class="fa-solid fa-play" id="start-icon"></i> <span id="start-text">Start</span>
                 </button>
-                <button id="reset-timer-btn" type="button" class="btn btn-outline border-white/20 font-bold px-6 hover:bg-white/10">
+                <button id="reset-timer-btn" type="button" class="btn btn-outline theme-outline-btn font-bold px-6">
                     <i class="fa-solid fa-rotate-left"></i> Reset
                 </button>
             </div>
@@ -265,8 +230,8 @@
             <!-- [②.E] Completed Session Stats -->
             <div class="flex items-center gap-2 mt-auto">
                 <span class="dev-badge" title="[②.E] Completed Sessions Counter">2E</span>
-                <div class="badge badge-lg bg-slate-950/60 border-white/10 py-4 px-6 gap-2 text-sm text-slate-300">
-                    <i class="fa-solid fa-fire text-amber-400"></i> Completed Sessions: <strong id="completed-count" class="text-indigo-400 font-bold">0</strong>
+                <div class="badge badge-lg theme-elevated border py-4 px-6 gap-2 text-sm theme-text-secondary">
+                    <i class="fa-solid fa-fire theme-text-warning"></i> Completed Sessions: <strong id="completed-count" class="theme-accent-text font-bold">0</strong>
                 </div>
             </div>
         </section>
@@ -274,27 +239,27 @@
         <!-- -------------------------------------- -->
         <!-- [③] TODO TASKS COMPONENT              -->
         <!-- -------------------------------------- -->
-        <section id="todo-card" class="card bg-slate-900/70 backdrop-blur-xl shadow-2xl border border-white/10 flex-1 p-6 md:p-8 flex flex-col">
-            <div class="drag-handle-bar hidden w-full bg-slate-950/60 p-2 rounded-t-xl mb-4 text-xs text-slate-400 flex items-center justify-between border-b border-white/10">
-                <span class="flex items-center gap-2 font-bold"><i class="fa-solid fa-grip-vertical text-indigo-400"></i> Drag Todo List</span>
-                <i class="fa-solid fa-up-down-left-right text-xs opacity-50"></i>
+        <section id="todo-card" class="card theme-card backdrop-blur-xl border flex-1 p-6 md:p-8 flex flex-col">
+            <div class="drag-handle-bar hidden w-full theme-elevated p-2 rounded-t-xl mb-4 text-xs theme-text-secondary flex items-center justify-between border-b theme-border">
+                <span class="flex items-center gap-2 font-bold"><i class="fa-solid fa-grip-vertical theme-accent-text"></i> Drag Todo List</span>
+                <i class="fa-solid fa-up-down-left-right text-xs opacity-60"></i>
             </div>
 
-            <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
+            <div class="flex items-center justify-between border-b theme-border pb-4 mb-6">
                 <div class="flex items-center gap-3">
                     <span class="dev-badge text-xs" title="[③] Todo Tasks Component">3</span>
-                    <i class="fa-solid fa-list-check text-2xl text-indigo-400"></i>
-                    <h2 class="text-xl font-bold tracking-wide">Todo Tasks</h2>
+                    <i class="fa-solid fa-list-check text-2xl theme-accent-text"></i>
+                    <h2 class="text-xl font-bold tracking-wide theme-text-primary">Todo Tasks</h2>
                 </div>
 
                 <!-- [③.J] Sort Selector Dropdown -->
-                <div class="flex items-center gap-1.5 bg-slate-950/80 p-1.5 px-3 rounded-xl border border-white/10 shadow-sm">
+                <div class="flex items-center gap-1.5 theme-elevated p-1.5 px-3 rounded-xl border shadow-sm">
                     <span class="dev-badge" title="[③.J] Task Sort Selector">3J</span>
-                    <i class="fa-solid fa-arrow-down-short-wide text-xs text-indigo-400"></i>
-                    <span class="text-xs font-semibold text-slate-300 hidden sm:inline">Sort:</span>
+                    <i class="fa-solid fa-arrow-down-short-wide text-xs theme-accent-text"></i>
+                    <span class="text-xs font-semibold theme-text-secondary hidden sm:inline">Sort:</span>
                     <select name="sort_by" 
                             id="sort-selector"
-                            class="select select-xs select-ghost text-xs font-bold text-slate-200 focus:outline-none cursor-pointer">
+                            class="select select-xs select-ghost text-xs font-bold theme-text-primary cursor-pointer">
                         <option value="created_at">📅 Creation Date</option>
                         <option value="priority">🔥 Priority Label</option>
                         <option value="deadline">⏳ Deadline Date</option>
@@ -309,18 +274,18 @@
                       class="flex flex-wrap sm:flex-nowrap gap-2 flex-1">
                     <input type="text" 
                            name="title" 
-                           class="input input-bordered input-primary flex-1 bg-slate-950/60 border-white/15 focus:border-indigo-500" 
+                           class="input input-bordered input-primary theme-input flex-1" 
                            placeholder="Add a new task..." 
                            required 
                            autocomplete="off">
                     
-                    <select name="priority" class="select select-bordered select-primary text-xs bg-slate-950/60 font-semibold border-white/15">
+                    <select name="priority" class="select select-bordered select-primary theme-input text-xs font-semibold">
                         <option value="medium" selected>⚡ Medium</option>
                         <option value="high">🔥 High</option>
                         <option value="low">🌱 Low</option>
                     </select>
 
-                    <button type="submit" class="btn btn-primary font-bold px-6 shadow-md shadow-indigo-500/20">
+                    <button type="submit" class="btn btn-primary font-bold px-6 shadow-md">
                         <i class="fa-solid fa-plus"></i> Add
                     </button>
                 </form>
@@ -336,9 +301,9 @@
     <!-- ========================================== -->
     <!-- FOOTER COMPONENT WITH COMPONENT INDEX TOGGLE -->
     <!-- ========================================== -->
-    <footer class="w-full mt-auto py-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400 px-4">
+    <footer class="w-full mt-auto py-6 border-t theme-border flex flex-wrap items-center justify-between gap-4 text-xs theme-text-secondary px-4">
         <div class="flex items-center gap-2">
-            <i class="fa-solid fa-bolt text-indigo-400"></i>
+            <i class="fa-solid fa-bolt theme-accent-text"></i>
             <span>Productivity Dashboard & Analytics</span>
         </div>
 
@@ -347,9 +312,9 @@
             <span class="dev-badge" title="[①.C] Component Hover Index Toggle Button">1C</span>
             <button id="component-index-toggle-btn" 
                     type="button"
-                    class="btn btn-sm btn-outline border-white/20 hover:bg-white/10 text-xs gap-2"
+                    class="btn btn-sm btn-outline theme-outline-btn text-xs gap-2"
                     title="Toggle component hover index numbering badges ON/OFF">
-                <i class="fa-solid fa-hashtag text-indigo-400"></i>
+                <i class="fa-solid fa-hashtag theme-accent-text"></i>
                 <span id="component-index-btn-text">Component Index: OFF</span>
             </button>
         </div>
@@ -359,14 +324,14 @@
     <!-- [④] TASK DETAIL MODAL COMPONENT            -->
     <!-- ========================================== -->
     <dialog id="task_detail_modal" closedby="any" aria-labelledby="task-detail-modal-title" class="modal modal-bottom sm:modal-middle">
-        <div class="modal-box bg-slate-900 border border-white/10 shadow-2xl backdrop-blur-2xl text-slate-100 relative">
+        <div class="modal-box theme-modal border backdrop-blur-2xl relative">
             <form method="dialog">
-                <button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3 text-slate-400 hover:text-white">✕</button>
+                <button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3 theme-text-secondary">✕</button>
             </form>
             <div id="task-detail-content" class="py-2">
                 <div class="flex flex-col items-center justify-center p-8 gap-3">
                     <span class="loading loading-spinner loading-md text-primary"></span>
-                    <span class="text-xs text-slate-400">Loading task details...</span>
+                    <span class="text-xs theme-text-secondary">Loading task details...</span>
                 </div>
             </div>
         </div>
@@ -379,25 +344,25 @@
     <!-- [⑤] WORKSPACE SNAPSHOT IMPORT MODAL        -->
     <!-- ========================================== -->
     <dialog id="import_snapshot_modal" closedby="any" aria-labelledby="import-modal-title" class="modal modal-bottom sm:modal-middle">
-        <div class="modal-box bg-slate-900 border border-white/10 shadow-2xl backdrop-blur-2xl text-slate-100 relative">
-            <h2 id="import-modal-title" class="text-lg font-bold mb-3 flex items-center gap-2">
-                <i class="fa-solid fa-file-import text-indigo-400"></i>
+        <div class="modal-box theme-modal border backdrop-blur-2xl relative">
+            <h2 id="import-modal-title" class="text-lg font-bold mb-3 flex items-center gap-2 theme-text-primary">
+                <i class="fa-solid fa-file-import theme-accent-text"></i>
                 <span>Import Workspace Snapshot</span>
             </h2>
 
-            <div id="import-error-alert" class="hidden alert alert-error bg-rose-500/20 border-rose-500/40 text-rose-200 text-xs py-2.5 px-3 mb-4">
+            <div id="import-error-alert" class="hidden alert alert-error theme-status-error border text-xs py-2.5 px-3 mb-4">
                 <i class="fa-solid fa-triangle-exclamation"></i>
                 <span id="import-error-message">Invalid snapshot file.</span>
             </div>
 
-            <div id="import-summary-box" class="hidden bg-slate-950/70 border border-white/10 rounded-xl p-3 mb-4 text-xs text-slate-300 space-y-1.5">
-                <p id="import-summary-text" class="font-semibold text-indigo-300"></p>
-                <p class="text-slate-400">Choose whether to replace your current browser Workspace or merge these items into your existing data.</p>
+            <div id="import-summary-box" class="hidden theme-elevated border rounded-xl p-3 mb-4 text-xs theme-text-secondary space-y-1.5">
+                <p id="import-summary-text" class="font-semibold theme-accent-text"></p>
+                <p class="theme-text-secondary">Choose whether to replace your current browser Workspace or merge these items into your existing data.</p>
             </div>
 
             <div class="modal-action flex flex-wrap items-center justify-end gap-2">
                 <form method="dialog">
-                    <button type="submit" class="btn btn-sm btn-ghost text-slate-300" autofocus>Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-ghost theme-text-secondary" autofocus>Cancel</button>
                 </form>
                 <div id="import-valid-actions" class="hidden flex items-center gap-2">
                     <button id="import-merge-btn" type="button" class="btn btn-sm btn-primary font-bold">Merge</button>

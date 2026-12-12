@@ -28,9 +28,9 @@ import { initUiShell, syncUiShellFromStorage } from "./uiShell.js";
 
 function buildPrioritySelect(task) {
     const priorityStyles = {
-        high: "bg-rose-500/20 border-rose-500/40 text-rose-300 hover:bg-rose-500/30",
-        low: "bg-emerald-500/20 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30",
-        medium: "bg-amber-500/20 border-amber-500/40 text-amber-300 hover:bg-amber-500/30",
+        high: "theme-status-error",
+        low: "theme-status-success",
+        medium: "theme-status-warning",
     };
     const current = task.priority || "medium";
     const style = priorityStyles[current] || priorityStyles.medium;
@@ -90,7 +90,7 @@ function buildDeadlineControl(task) {
 function buildTaskElement(task) {
     const li = el(
         "li",
-        "flex items-center justify-between p-4 bg-slate-900/60 hover:bg-slate-900/90 rounded-xl border border-white/10 hover:border-white/20 transition-all shadow-md group"
+        "flex items-center justify-between p-4 theme-elevated-hover rounded-xl border transition-all shadow-md group"
     );
     li.id = `todo-item-${task.id}`;
 
@@ -100,7 +100,7 @@ function buildTaskElement(task) {
     checkboxWrap.appendChild(makeBadge("3B", "[③.B] Task Checkbox"));
     const checkbox = el(
         "input",
-        "checkbox checkbox-primary checkbox-sm border-white/30 checked:border-primary transition-all duration-200"
+        "checkbox checkbox-primary checkbox-sm theme-checkbox checked:border-primary transition-all duration-200"
     );
     checkbox.type = "checkbox";
     checkbox.checked = Boolean(task.completed);
@@ -115,20 +115,28 @@ function buildTaskElement(task) {
 
     const titleRow = el("div", "flex items-start gap-1.5 flex-wrap w-full");
     const titleClasses = task.completed
-        ? "line-through text-slate-400"
-        : "text-slate-100 hover:text-indigo-300";
+        ? "line-through theme-text-muted"
+        : "theme-task-title";
     const titleTrigger = el(
         "span",
-        `font-medium text-sm md:text-base transition-all select-none cursor-pointer flex items-start gap-1.5 break-all sm:break-words whitespace-normal leading-snug flex-1 min-w-0 ${titleClasses}`
+        `font-medium text-sm md:text-base transition-all select-none cursor-pointer flex items-start gap-1.5 break-all sm:break-words whitespace-normal leading-snug flex-1 min-w-0 rounded-sm ${titleClasses}`
     );
+    titleTrigger.tabIndex = 0;
+    titleTrigger.setAttribute("role", "button");
     titleTrigger.title = "[③.C] Click title to view & edit details";
     titleTrigger.addEventListener("click", () => void openTaskDetailModal(task.id));
+    titleTrigger.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            void openTaskDetailModal(task.id);
+        }
+    });
     titleTrigger.appendChild(makeBadge("3C", "[③.C] Task Title Click Trigger", "mt-0.5"));
     titleTrigger.appendChild(el("span", "break-all sm:break-words", task.title));
     titleRow.appendChild(titleTrigger);
 
     if (task.description) {
-        const noteIcon = el("i", "fa-solid fa-align-left text-xs text-indigo-400 opacity-80 flex-shrink-0");
+        const noteIcon = el("i", "fa-solid fa-align-left text-xs theme-accent-text opacity-85 flex-shrink-0");
         noteIcon.title = "Has notes & description";
         titleRow.appendChild(noteIcon);
     }
@@ -136,7 +144,7 @@ function buildTaskElement(task) {
     if (task.checklistInfo && task.checklistInfo.hasChecklist) {
         const checklistBadge = el(
             "span",
-            "badge badge-xs text-[10px] font-semibold gap-1 py-1 px-1.5 border rounded bg-indigo-500/20 text-indigo-300 border-indigo-500/40 cursor-pointer"
+            "badge badge-xs text-[10px] font-semibold gap-1 py-1 px-1.5 border rounded theme-accent-badge cursor-pointer"
         );
         checklistBadge.title = `Sub-tasks checklist: ${task.checklistInfo.completedCount}/${task.checklistInfo.total} done`;
         checklistBadge.appendChild(el("i", "fa-solid fa-list-check text-[9px]"));
@@ -167,10 +175,10 @@ function buildTaskElement(task) {
         karmaWrap.appendChild(makeBadge("3I", "[③.I] Read-only Karma Score Display"));
         const karmaBadge = el(
             "span",
-            "badge badge-xs text-[11px] font-semibold gap-1 h-6 px-2 py-0 border rounded-md bg-purple-500/20 text-purple-300 border-purple-500/40"
+            "badge badge-xs text-[11px] font-semibold gap-1 h-6 px-2 py-0 border rounded-md theme-karma-badge"
         );
         karmaBadge.title = `Karma Score: ${task.karma}/5 (Edit in Task Description Modal)`;
-        karmaBadge.appendChild(el("i", "fa-solid fa-star text-[10px] text-amber-400"));
+        karmaBadge.appendChild(el("i", "fa-solid fa-star text-[10px] theme-text-warning"));
         karmaBadge.appendChild(document.createTextNode(` Karma: ${task.karma}/5`));
         karmaWrap.appendChild(karmaBadge);
         subRow.appendChild(karmaWrap);
@@ -186,7 +194,7 @@ function buildTaskElement(task) {
     timeWrap.appendChild(makeBadge("3E", "[③.E] Focus Time Badge"));
     const timeBadge = el(
         "div",
-        "badge badge-primary badge-outline text-xs gap-1 py-3 px-3 font-mono border-primary/40 bg-primary/10 text-indigo-300"
+        "badge badge-primary badge-outline text-xs gap-1 py-3 px-3 font-mono theme-accent-badge"
     );
     timeBadge.id = `task-time-badge-${task.id}`;
     timeBadge.title = "Total focus time spent";
@@ -202,7 +210,7 @@ function buildTaskElement(task) {
     playWrap.appendChild(makeBadge("3F", "[③.F] Task Play/Pause Button"));
     const playBtn = el(
         "button",
-        "btn btn-circle btn-sm btn-success btn-task-play text-xs shadow-md shadow-emerald-500/20 hover:scale-105 transition-transform"
+        "btn btn-circle btn-sm btn-success btn-task-play text-xs shadow-md hover:scale-105 transition-transform"
     );
     playBtn.type = "button";
     playBtn.id = `btn-play-${task.id}`;
@@ -216,7 +224,7 @@ function buildTaskElement(task) {
     deleteWrap.appendChild(makeBadge("3G", "[③.G] Delete Task Button"));
     const deleteBtn = el(
         "button",
-        "btn btn-square btn-sm btn-ghost text-rose-400 hover:bg-rose-500/20 hover:text-rose-200 transition-colors"
+        "btn btn-square btn-sm btn-ghost theme-delete-btn transition-colors"
     );
     deleteBtn.type = "button";
     deleteBtn.title = "Delete task";
@@ -243,7 +251,7 @@ export async function renderTodoList() {
         ul.appendChild(
             el(
                 "li",
-                "text-center py-10 text-slate-400 text-sm italic",
+                "text-center py-10 theme-text-muted text-sm italic",
                 "No tasks available. Add one above to get started!"
             )
         );
